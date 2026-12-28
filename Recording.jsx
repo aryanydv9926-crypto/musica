@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Circle, Pause, Play, Square, Trash2 } from 'lucide-react'
+import Account from './Account.jsx'
 import Panel from './Panel.jsx'
 import Visualizer from './Visualizer.jsx'
 import { useStudio } from './StudioContext.jsx'
@@ -43,13 +44,14 @@ export default function Recording() {
 
   return (
     <div className="stack">
+      <Account />
       <Panel className="recorder">
         <button className={`record-button ${recording ? 'is-recording' : ''}`} onClick={toggleRecording} aria-label={recording ? 'Stop recording' : 'Start recording'}>
           {recording ? <Square size={28} /> : <Circle size={28} />}
         </button>
         <div>
           <strong className="record-time">{formatTime(recordSeconds)}</strong>
-          <p>{recording ? `Recording with ${instrument.name}` : 'Press record to save a take in this browser.'}</p>
+          <p>{recording ? `Recording with ${instrument.name}` : 'Press record to save a take.'}</p>
         </div>
       </Panel>
 

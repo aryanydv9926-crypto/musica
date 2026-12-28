@@ -1,3 +1,5 @@
+import { currentUser, cloudLoad, cloudSave, cloudRemove } from './cloud.js'
+
 // Takes (with audio) go in IndexedDB, small preferences in localStorage
 const open = () =>
   new Promise((resolve, reject) => {
@@ -17,9 +19,19 @@ const run = async (mode, action) => {
   })
 }
 
-export const loadTakes = async () => (await run('readonly', (s) => s.getAll())).reverse()
-export const saveTake = (take) => run('readwrite', (s) => s.put(take))
-export const removeTake = (id) => run('readwrite', (s) => s.delete(id))
+// Logged in: takes live in Supabase. Logged out: in this browser.
+export const loadTakes = async () => {
+  const user = await currentUser()
+  return user ? cloudLoad(user) : (await run('readonly', (s) => s.getAll())).reverse()
+}
+export const saveTake = async (take) => {
+  const user = await currentUser()
+  return user ? cloudSave(user, take) : run('readwrite', (s) => s.put(take))
+}
+export const removeTake = async (id) => {
+  const user = await currentUser()
+  return user ? cloudRemove(user, id) : run('readwrite', (s) => s.delete(id))
+}
 
 export const loadPref = (key, fallback) => {
   try {

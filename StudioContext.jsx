@@ -115,7 +115,7 @@ export function StudioProvider({ children }) {
       blob: await stopCapture(),
     }
     setTakes((list) => [take, ...list])
-    saveTake(take).catch(() => alert('Could not save this take. Browser storage may be full or blocked.'))
+    saveTake(take).catch(() => alert('Could not save this take. Check your connection and storage setup.'))
   }
 
   const value = {
