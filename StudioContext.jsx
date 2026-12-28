@@ -1,8 +1,15 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import useCamera from './useCamera.js'
 import { releaseHandLandmarker } from './handLandmarker.js'
-import { resetTracking } from './trackingStore.js'
-import { INSTRUMENTS, PROGRESSION, SAMPLE_TAKES } from './sampleData.js'
+import { resetTracking, useTracking } from './trackingStore.js'
+import { INSTRUMENTS, PROGRESSION } from './sampleData.js'
+
+import { unlockAudio, playSound, startCapture, stopCapture } from './audio.js'
+import { loadTakes, saveTake, removeTake, loadPref, savePref } from './storage.js'
+
+const SCALE = ['C', 'D', 'E', 'G', 'A']
+// Higher hand (smaller y) picks a later item
+const pick = (list, y) => list[Math.min(list.length - 1, Math.max(0, Math.floor(((100 - y) / 100) * list.length)))]
 
 const StudioContext = createContext(null)
 
@@ -11,14 +18,14 @@ export function StudioProvider({ children }) {
   const running = camera.status === 'live'
   const [playing, setPlaying] = useState(false)
   const [seconds, setSeconds] = useState(0)
-  const [step, setStep] = useState(0)
-  const [octave, setOctave] = useState(4)
-  const [volume, setVolume] = useState(72)
-  const [instrumentId, setInstrumentId] = useState('synth')
-  const [takes, setTakes] = useState(SAMPLE_TAKES)
+  const { left, right } = useTracking()
+  const [octave, setOctave] = useState(() => loadPref('octave', 4))
+  const [volume, setVolume] = useState(() => loadPref('volume', 72))
+  const [instrumentId, setInstrumentId] = useState(() => loadPref('instrument', 'synth'))
+  const [takes, setTakes] = useState([])
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
-  const [settings, setSettings] = useState({
+  const [settings, setSettings] = useState(() => ({
     theme: 'charcoal',
     mirror: true,
     landmarks: true,
@@ -26,7 +33,8 @@ export function StudioProvider({ children }) {
     motion: true,
     sensitivity: 60,
     swapHands: false,
-  })
+    ...loadPref('settings', {}),
+  }))
 
   useEffect(() => {
     if (!running) return
@@ -47,12 +55,6 @@ export function StudioProvider({ children }) {
   }, [camera.status])
 
   useEffect(() => {
-    if (!playing) return
-    const id = setInterval(() => setStep((s) => s + 1), 900)
-    return () => clearInterval(id)
-  }, [playing])
-
-  useEffect(() => {
     if (!recording) return
     const id = setInterval(() => setRecordSeconds((s) => s + 1), 1000)
     return () => clearInterval(id)
@@ -63,7 +65,29 @@ export function StudioProvider({ children }) {
     document.documentElement.dataset.motion = settings.motion ? 'on' : 'off'
   }, [settings.theme, settings.motion])
 
+  useEffect(() => {
+    loadTakes().then(setTakes).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    savePref('octave', octave)
+    savePref('volume', volume)
+    savePref('instrument', instrumentId)
+    savePref('settings', settings)
+  }, [octave, volume, instrumentId, settings])
+
+  const live = running && playing
+  const melodyNote = live && right && right.count > 0 ? pick(SCALE, right.y) : null
+  const chordStep = live && left && left.count > 0 ? pick(PROGRESSION, left.y) : null
+  // Pinch distance in cm scales the volume slider
+  const pinch = right ? Math.min(1, Math.max(0.15, right.pinch / 10)) : 1
+
+  useEffect(() => {
+    playSound({ note: melodyNote, chord: chordStep?.notes, octave, instrument: instrumentId, volume: (volume / 100) * pinch })
+  }, [melodyNote, chordStep, octave, instrumentId, volume, pinch])
+
   const start = async () => {
+    unlockAudio()
     if (camera.status === 'starting' || running) return
     setSeconds(0)
     if (await camera.start()) setPlaying(true)
@@ -72,22 +96,27 @@ export function StudioProvider({ children }) {
   const stop = () => {
     camera.stop()
     setPlaying(false)
-    setStep(0)
   }
 
-  const toggleRecording = () => {
-    if (recording) {
-      const id = Math.max(0, ...takes.map((t) => t.id)) + 1
-      const instrument = INSTRUMENTS.find((i) => i.id === instrumentId).name
-      setTakes([{ id, name: `Demo take ${id}`, instrument, seconds: recordSeconds, date: 'Today' }, ...takes])
-    } else {
+  const toggleRecording = async () => {
+    if (!recording) {
       setRecordSeconds(0)
+      startCapture()
+      setRecording(true)
+      return
     }
-    setRecording(!recording)
+    setRecording(false)
+    const take = {
+      id: Date.now(),
+      name: `Take ${new Date().toLocaleTimeString()}`,
+      instrument: INSTRUMENTS.find((i) => i.id === instrumentId).name,
+      seconds: recordSeconds,
+      date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+      blob: await stopCapture(),
+    }
+    setTakes((list) => [take, ...list])
+    saveTake(take).catch(() => alert('Could not save this take. Browser storage may be full or blocked.'))
   }
-
-  const chordStep = PROGRESSION[Math.floor(step / 3) % PROGRESSION.length]
-  const note = chordStep.notes[step % 3]
 
   const value = {
     camera,
@@ -96,10 +125,13 @@ export function StudioProvider({ children }) {
     seconds,
     start,
     stop,
-    togglePlay: () => setPlaying((p) => !p),
-    chord: chordStep.chord,
-    note: `${note}${octave}`,
-    activeNotes: playing ? chordStep.notes.map((n) => `${n}${octave}`) : [],
+    togglePlay: () => {
+      unlockAudio()
+      setPlaying((p) => !p)
+    },
+    chord: chordStep?.chord ?? '-',
+    note: melodyNote ? `${melodyNote}${octave}` : '-',
+    activeNotes: [melodyNote, ...(chordStep?.notes ?? [])].filter(Boolean).map((n) => `${n}${octave}`),
     octave,
     setOctave,
     volume,
@@ -107,7 +139,10 @@ export function StudioProvider({ children }) {
     instrument: INSTRUMENTS.find((i) => i.id === instrumentId),
     setInstrumentId,
     takes,
-    deleteTake: (id) => setTakes((list) => list.filter((t) => t.id !== id)),
+    deleteTake: (id) => {
+      setTakes((list) => list.filter((t) => t.id !== id))
+      removeTake(id).catch(() => {})
+    },
     recording,
     recordSeconds,
     toggleRecording,

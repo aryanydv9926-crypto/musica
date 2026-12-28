@@ -24,7 +24,7 @@ export default function Studio() {
         action={
           <button className={`button ${recording ? 'button-record' : ''}`} onClick={toggleRecording}>
             {recording ? <Square size={14} /> : <Circle size={14} />}
-            {recording ? `Stop recording ${formatTime(recordSeconds)}` : 'Record demo take'}
+            {recording ? `Stop recording ${formatTime(recordSeconds)}` : 'Record take'}
           </button>
         }
       >

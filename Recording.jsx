@@ -14,6 +14,17 @@ export default function Recording() {
 
   useEffect(() => {
     if (!active) return
+    const url = URL.createObjectURL(active.blob)
+    const audio = new Audio(url)
+    audio.play().catch(() => {})
+    return () => {
+      audio.pause()
+      URL.revokeObjectURL(url)
+    }
+  }, [active])
+
+  useEffect(() => {
+    if (!active) return
     const id = setTimeout(() => {
       if (position >= active.seconds) {
         setCurrent(null)
@@ -38,7 +49,7 @@ export default function Recording() {
         </button>
         <div>
           <strong className="record-time">{formatTime(recordSeconds)}</strong>
-          <p>{recording ? `Recording a demo take with ${instrument.name}` : 'Press record to add a demo take. No audio is captured.'}</p>
+          <p>{recording ? `Recording with ${instrument.name}` : 'Press record to save a take in this browser.'}</p>
         </div>
       </Panel>
 
