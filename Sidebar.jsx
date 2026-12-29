@@ -42,7 +42,7 @@ export default function Sidebar({ route, open, onNavigate, onClose }) {
         </nav>
 
         <p className="sidebar-note">
-          Video stays in your browser. Sound is not connected yet.
+          Recordings include camera video. When you are logged in, they are saved to your account.
         </p>
       </aside>
     </>
