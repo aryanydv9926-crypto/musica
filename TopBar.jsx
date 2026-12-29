@@ -36,7 +36,7 @@ export default function TopBar({ title, onMenu, onNavigate }) {
       >
         <Contrast size={18} />
       </button>
-      <button className="avatar" aria-label="Profile and settings" onClick={() => onNavigate('settings')}>
+      <button className="avatar" aria-label="Log in or account" onClick={() => onNavigate('login')}>
         <User size={18} />
       </button>
     </header>

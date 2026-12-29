@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+import Logo from './Logo.jsx'
+import { supabase, currentUser } from './cloud.js'
+import { unlockAudio, playSound } from './audio.js'
+import './login.css'
+
+const NOTES = ['A', 'G', 'E', 'D', 'C']
+
+const pluck = (note) => {
+  unlockAudio()
+  const base = { octave: 4, instrument: 'piano', volume: 0.6 }
+  playSound({ ...base, note: null })
+  playSound({ ...base, note })
+}
+
+export default function Login({ onNavigate }) {
+  const [user, setUser] = useState(null)
+  const [joining, setJoining] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    currentUser().then(setUser)
+  }, [])
+
+  // A reload makes the app load this account's recordings
+  const enter = () => {
+    window.location.hash = '/videos'
+    window.location.reload()
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setMessage('')
+    const emailRedirectTo = window.location.origin + window.location.pathname
+    const { data, error } = joining
+      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo } })
+      : await supabase.auth.signInWithPassword({ email, password })
+    setBusy(false)
+    if (error) setMessage(error.message)
+    else if (data.session) enter()
+    else setMessage('Check your email to confirm, then log in.')
+  }
+
+  const logOut = async () => {
+    await supabase.auth.signOut()
+    window.location.reload()
+  }
+
+  return (
+    <main className="login">
+      <section className="login-play" aria-label="Try a few notes">
+        <Logo />
+        <h1>Play the air.</h1>
+        <p>Tap a string to hear it.</p>
+        <div className="strings">
+          {NOTES.map((n) => (
+            <button key={n} type="button" onClick={() => pluck(n)}><span>{n}</span></button>
+          ))}
+        </div>
+      </section>
+
+      <section className="login-side">
+        {user ? (
+          <div className="login-box">
+            <h2>You are logged in</h2>
+            <p>{user.email}</p>
+            <button className="button button-primary button-large" onClick={() => onNavigate('videos')}>Open my videos</button>
+            <button className="button" onClick={logOut}>Log out</button>
+          </div>
+        ) : (
+          <form className="login-box" onSubmit={submit}>
+            <h2>{joining ? 'Create your account' : 'Log in'}</h2>
+            <label>Email
+              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+            <label>Password
+              <input type={show ? 'text' : 'password'} required minLength={6} autoComplete={joining ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            <label className="login-check">
+              <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password
+            </label>
+            <button className="button button-primary button-large" disabled={busy}>
+              {busy ? 'Please wait…' : joining ? 'Create account' : 'Log in'}
+            </button>
+            <p role="status">{message}</p>
+            <button type="button" className="login-link" onClick={() => { setJoining(!joining); setMessage('') }}>
+              {joining ? 'I already have an account' : 'Create a new account'}
+            </button>
+            <button type="button" className="login-link" onClick={() => onNavigate('dashboard')}>Continue without an account</button>
+          </form>
+        )}
+      </section>
+    </main>
+  )
+}
