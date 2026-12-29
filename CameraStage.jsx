@@ -6,10 +6,7 @@ import HandOverlay from './HandOverlay.jsx'
 import HandStatus from './HandStatus.jsx'
 import HandSkeleton from './HandSkeleton.jsx'
 import { useStudio } from './StudioContext.jsx'
-import { PROGRESSION } from './sampleData.js'
 
-const NOTE_LANES = ['B', 'A', 'G', 'E', 'D', 'C']
-const CHORD_LANES = PROGRESSION.map((p) => p.chord)
 
 function Lanes({ side, items, active }) {
   return (
@@ -22,7 +19,7 @@ function Lanes({ side, items, active }) {
 }
 
 export default function CameraStage() {
-  const { camera, running, playing, start, stop, chord, note, settings } = useStudio()
+  const { camera, running, playing, start, stop, chord, note, settings, tune } = useStudio()
   const [readyStream, setReadyStream] = useState(null)
   const videoRef = useRef(null)
 
@@ -50,8 +47,8 @@ export default function CameraStage() {
 
         {settings.lanes && (
           <>
-            <Lanes side="left" items={CHORD_LANES} active={playing ? chord : null} />
-            <Lanes side="right" items={NOTE_LANES} active={playing ? note.slice(0, -1) : null} />
+            <Lanes side="left" items={[...new Set(tune.chords.map((c) => c.chord))].reverse()} active={playing ? chord : null} />
+            <Lanes side="right" items={[...tune.scale].reverse()} active={playing ? note.slice(0, -1) : null} />
           </>
         )}
 

@@ -3,7 +3,7 @@ import Panel from './Panel.jsx'
 import Slider from './Slider.jsx'
 import Segmented from './Segmented.jsx'
 import { useStudio } from './StudioContext.jsx'
-import { INSTRUMENTS } from './sampleData.js'
+import { INSTRUMENTS, TUNES } from './sampleData.js'
 
 export default function ControlPanel() {
   const s = useStudio()
@@ -37,11 +37,20 @@ export default function ControlPanel() {
         </select>
       </label>
 
+      <label className="field">
+        <span>Tune</span>
+        <select value={s.tune.id} onChange={(e) => s.setTuneId(e.target.value)}>
+          {TUNES.map((t) => (
+            <option key={t.id} value={t.id}>{t.name}</option>
+          ))}
+        </select>
+      </label>
+
       <button className="button button-wide" onClick={s.togglePlay} aria-pressed={s.playing}>
         {s.playing ? <Pause size={16} /> : <Play size={16} />}
-        {s.playing ? 'Pause preview' : 'Play preview'}
+        {s.playing ? 'Pause sound' : 'Play sound'}
       </button>
-      <p className="hint">Visual preview only. Sound arrives in a later phase.</p>
+      <p className="hint">Start the studio, then raise your hands to play.</p>
     </Panel>
   )
 }
