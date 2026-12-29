@@ -1,0 +1,38 @@
+/* Hardware console theme */
+:root, :root[data-theme='black'] {
+  --bg: #2a2e27;
+  --surface: #33382f;
+  --surface-strong: #4a5043;
+  --line: #6b7262;
+  --text: #f2efe4;
+  --muted: #c3c3b2;
+  --violet: #ff8f5c; /* left hand */
+  --blue: #7fc4d6;   /* right hand */
+  --cyan: #ffc35c;   /* live signal */
+}
+:root[data-theme='black'] { --bg: #161813; --surface: #24271f; }
+
+body { background: var(--bg); }
+:root .panel { border-radius: 6px; backdrop-filter: none; }
+:root .button { border-radius: 4px; }
+:root .button-primary { background: #ffc35c; border-color: #ffc35c; color: #23261f; box-shadow: none; }
+:root .button-record { background: #b83227; border-color: #b83227; color: #fff; }
+select { background: #23261f; border-radius: 4px; }
+
+.readout div, .segmented { background: #1d201a; border-radius: 4px; }
+.readout strong { color: #ffc35c; }
+.stage-panel { border-width: 8px; }
+:root .stage { border-radius: 4px; background: #161813; }
+
+/* Piano keys */
+:root .key { background: #eeeade; color: #23261f; border-radius: 0 0 6px 6px; }
+:root .key span { color: #23261f; }
+:root .key i { background: #23261f; }
+:root .key.is-lit { background: #ffc35c; }
+
+/* Wide screens: controls on the left, camera on the right */
+@media (min-width: 1181px) {
+  .studio-layout { grid-template-columns: 300px minmax(0, 1fr); }
+  .studio-layout > .controls { grid-column: 1; grid-row: 1; }
+  .studio-layout > .stage-panel { grid-column: 2; grid-row: 1; }
+}
