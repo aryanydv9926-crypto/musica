@@ -14,3 +14,4 @@ createRoot(document.getElementById('root')).render(
     </StudioProvider>
   </StrictMode>,
 )
+import './console.css'
