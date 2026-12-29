@@ -46,6 +46,17 @@ export default function Login({ onNavigate }) {
     else setMessage('Check your email to confirm, then log in.')
   }
 
+  const google = async () => {
+    const redirectTo = window.location.origin + window.location.pathname
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+    if (error) setMessage(error.message)
+  }
+
+  const switchTo = (next) => {
+    setJoining(next)
+    setMessage('')
+  }
+
   const logOut = async () => {
     await supabase.auth.signOut()
     window.location.reload()
@@ -74,7 +85,14 @@ export default function Login({ onNavigate }) {
           </div>
         ) : (
           <form className="login-box" onSubmit={submit}>
-            <h2>{joining ? 'Create your account' : 'Log in'}</h2>
+            <h2>{joining ? 'Create your account' : 'Welcome back'}</h2>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {[['Log in', false], ['Sign up', true]].map(([label, value]) => (
+                <button key={label} type="button" className={`button ${joining === value ? 'button-primary' : ''}`} style={{ flex: 1 }} aria-pressed={joining === value} onClick={() => switchTo(value)}>{label}</button>
+              ))}
+            </div>
+            <button type="button" className="button button-large" onClick={google}>Continue with Google</button>
+            <p style={{ textAlign: 'center' }}>or use email</p>
             <label>Email
               <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
@@ -88,9 +106,6 @@ export default function Login({ onNavigate }) {
               {busy ? 'Please wait…' : joining ? 'Create account' : 'Log in'}
             </button>
             <p role="status">{message}</p>
-            <button type="button" className="login-link" onClick={() => { setJoining(!joining); setMessage('') }}>
-              {joining ? 'I already have an account' : 'Create a new account'}
-            </button>
             <button type="button" className="login-link" onClick={() => onNavigate('dashboard')}>Continue without an account</button>
           </form>
         )}
