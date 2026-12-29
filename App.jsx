@@ -8,6 +8,8 @@ import HandTracking from './HandTracking.jsx'
 import Instruments from './Instruments.jsx'
 import Recording from './Recording.jsx'
 import Settings from './Settings.jsx'
+import Videos from './Videos.jsx'
+import Login from './Login.jsx'
 
 const PAGES = {
   dashboard: Dashboard,
@@ -15,6 +17,7 @@ const PAGES = {
   tracking: HandTracking,
   instruments: Instruments,
   recording: Recording,
+  videos: Videos,
   settings: Settings,
 }
 
@@ -37,6 +40,8 @@ export default function App() {
   const navigate = (id) => {
     window.location.hash = `/${id}`
   }
+
+  if (route === 'login') return <Login onNavigate={navigate} />
 
   if (!PAGES[route]) return <Welcome onEnter={navigate} />
 

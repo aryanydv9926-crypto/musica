@@ -101,7 +101,7 @@ export function StudioProvider({ children }) {
   const toggleRecording = async () => {
     if (!recording) {
       setRecordSeconds(0)
-      startCapture()
+      startCapture(camera.stream)
       setRecording(true)
       return
     }

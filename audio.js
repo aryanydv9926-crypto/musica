@@ -55,10 +55,14 @@ export function playSound({ note, chord, octave, instrument, volume }) {
 }
 
 let recorder
-export function startCapture() {
+export function startCapture(camera) {
   unlockAudio()
   const chunks = []
-  recorder = new MediaRecorder(out.stream)
+  // Add the camera picture, if it is on, to the synth sound
+  const video = camera?.getVideoTracks() ?? []
+  const stream = new MediaStream([...out.stream.getAudioTracks(), ...video])
+  // About 1 Mbps keeps a few minutes of video under Supabase's 50 MB free limit
+  recorder = new MediaRecorder(stream, { videoBitsPerSecond: 1_000_000 })
   recorder.ondataavailable = (e) => chunks.push(e.data)
   recorder.done = new Promise((resolve) => {
     recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType }))

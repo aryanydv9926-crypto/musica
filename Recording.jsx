@@ -9,38 +9,21 @@ import { formatTime } from './sampleData.js'
 export default function Recording() {
   const { recording, recordSeconds, toggleRecording, takes, deleteTake, instrument } = useStudio()
   const [current, setCurrent] = useState(null)
-  const [position, setPosition] = useState(0)
+  const [url, setUrl] = useState(null)
 
   const active = takes.find((t) => t.id === current)
 
   useEffect(() => {
     if (!active) return
-    const url = URL.createObjectURL(active.blob)
-    const audio = new Audio(url)
-    audio.play().catch(() => {})
+    const next = URL.createObjectURL(active.blob)
+    setUrl(next)
     return () => {
-      audio.pause()
-      URL.revokeObjectURL(url)
+      URL.revokeObjectURL(next)
+      setUrl(null)
     }
   }, [active])
 
-  useEffect(() => {
-    if (!active) return
-    const id = setTimeout(() => {
-      if (position >= active.seconds) {
-        setCurrent(null)
-        setPosition(0)
-      } else {
-        setPosition(position + 1)
-      }
-    }, 1000)
-    return () => clearTimeout(id)
-  }, [active, position])
-
-  const togglePlayback = (id) => {
-    setPosition(0)
-    setCurrent(current === id ? null : id)
-  }
+  const togglePlayback = (id) => setCurrent(current === id ? null : id)
 
   return (
     <div className="stack">
@@ -72,7 +55,11 @@ export default function Recording() {
                   <div className="take-info">
                     <strong>{take.name}</strong>
                     <small>{take.instrument}, {take.date}</small>
-                    <progress value={on ? position : 0} max={take.seconds || 1} aria-label="Playback position" />
+                    {on && url && (take.blob.type.startsWith('video') ? (
+                      <video src={url} controls autoPlay playsInline style={{ width: '100%', maxWidth: 360 }} />
+                    ) : (
+                      <audio src={url} controls autoPlay />
+                    ))}
                   </div>
                   <span className="take-time">{formatTime(take.seconds)}</span>
                   <button className="icon-button" onClick={() => deleteTake(take.id)} aria-label={`Delete ${take.name}`}>
