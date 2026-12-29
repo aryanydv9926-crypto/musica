@@ -17,6 +17,22 @@ export const PROGRESSION = [
   { chord: 'G', notes: ['G', 'B', 'D'] },
 ]
 
+const chord = (name, notes) => ({ chord: name, notes: notes.split(' ') })
+const Am = chord('Am', 'A C E')
+const F = chord('F', 'F A C')
+const C = chord('C', 'C E G')
+const G = chord('G', 'G B D')
+const Dm = chord('Dm', 'D F A')
+const Em = chord('Em', 'E G B')
+
+// scale: notes for the right hand, low to high. chords: for the left hand.
+export const TUNES = [
+  { id: 'dreamy', name: 'Dreamy', scale: ['C', 'D', 'E', 'G', 'A'], chords: PROGRESSION },
+  { id: 'happy', name: 'Happy pop', scale: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], chords: [C, G, Am, F] },
+  { id: 'sad', name: 'Sad', scale: ['A', 'B', 'C', 'E', 'F'], chords: [Am, Dm, Em, Am] },
+  { id: 'eastern', name: 'Eastern', scale: ['E', 'F', 'A', 'B', 'C'], chords: [Em, F, Dm, Em] },
+]
+
 export const SAMPLE_TAKES = [
   { id: 3, name: 'Evening progression', instrument: 'Aurora Synth', seconds: 94, date: '26 Dec' },
   { id: 2, name: 'Left hand chords', instrument: 'Deep Pad', seconds: 137, date: '24 Dec' },

@@ -2,12 +2,11 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import useCamera from './useCamera.js'
 import { releaseHandLandmarker } from './handLandmarker.js'
 import { resetTracking, useTracking } from './trackingStore.js'
-import { INSTRUMENTS, PROGRESSION } from './sampleData.js'
+import { INSTRUMENTS, TUNES } from './sampleData.js'
 
 import { unlockAudio, playSound, startCapture, stopCapture } from './audio.js'
 import { loadTakes, saveTake, removeTake, loadPref, savePref } from './storage.js'
 
-const SCALE = ['C', 'D', 'E', 'G', 'A']
 // Higher hand (smaller y) picks a later item
 const pick = (list, y) => list[Math.min(list.length - 1, Math.max(0, Math.floor(((100 - y) / 100) * list.length)))]
 
@@ -22,6 +21,8 @@ export function StudioProvider({ children }) {
   const [octave, setOctave] = useState(() => loadPref('octave', 4))
   const [volume, setVolume] = useState(() => loadPref('volume', 72))
   const [instrumentId, setInstrumentId] = useState(() => loadPref('instrument', 'synth'))
+  const [tuneId, setTuneId] = useState(() => loadPref('tune', 'dreamy'))
+  const tune = TUNES.find((t) => t.id === tuneId) ?? TUNES[0]
   const [takes, setTakes] = useState([])
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -73,12 +74,13 @@ export function StudioProvider({ children }) {
     savePref('octave', octave)
     savePref('volume', volume)
     savePref('instrument', instrumentId)
+    savePref('tune', tuneId)
     savePref('settings', settings)
-  }, [octave, volume, instrumentId, settings])
+  }, [octave, volume, instrumentId, tuneId, settings])
 
   const live = running && playing
-  const melodyNote = live && right && right.count > 0 ? pick(SCALE, right.y) : null
-  const chordStep = live && left && left.count > 0 ? pick(PROGRESSION, left.y) : null
+  const melodyNote = live && right && right.count > 0 ? pick(tune.scale, right.y) : null
+  const chordStep = live && left && left.count > 0 ? pick(tune.chords, left.y) : null
   // Pinch distance in cm scales the volume slider
   const pinch = right ? Math.min(1, Math.max(0.15, right.pinch / 10)) : 1
 
@@ -138,6 +140,8 @@ export function StudioProvider({ children }) {
     setVolume,
     instrument: INSTRUMENTS.find((i) => i.id === instrumentId),
     setInstrumentId,
+    tune,
+    setTuneId,
     takes,
     deleteTake: (id) => {
       setTakes((list) => list.filter((t) => t.id !== id))
