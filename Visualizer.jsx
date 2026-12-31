@@ -43,9 +43,9 @@ function useCanvas(draw) {
 
 const gradient = (ctx, w) => {
   const g = ctx.createLinearGradient(0, 0, w, 0)
-  g.addColorStop(0, '#a472ff')
-  g.addColorStop(0.55, '#4c7dff')
-  g.addColorStop(1, '#3ee6e0')
+  g.addColorStop(0, '#8a4b32')
+  g.addColorStop(0.55, '#5c6044')
+  g.addColorStop(1, '#805a22')
   return g
 }
 

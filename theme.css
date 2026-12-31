@@ -1,0 +1,77 @@
+/* Vintage Beige theme. Imported last, so it overrides the other stylesheets. */
+:root, :root[data-theme] {
+  --bg: #f4ede0;
+  --surface: #fbf7ef;
+  --surface-strong: #ebe1cf;
+  --soft: #e6dac4;
+  --line: #d9ccb4;
+  --text: #33241a;
+  --muted: #705d4b;
+  --violet: #8a4b32; /* left hand: clay brown */
+  --blue: #5c6044;   /* right hand: olive brown */
+  --cyan: #805a22;   /* accent: antique brass */
+  --red: #9c3328;
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --shadow: 0 1px 2px rgba(74, 49, 28, 0.06), 0 10px 28px rgba(74, 49, 28, 0.07);
+  color-scheme: light;
+}
+:root[data-theme='black'] { --bg: #eadfcb; --surface: #f5eee0; }
+
+:root body { background: var(--bg); color: var(--text); }
+:root h1, :root h2 { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+:root h2 { font-size: 20px; }
+:root .topbar h1 { font-size: 28px; }
+:root .logo-text { font-size: 17px; }
+
+/* Frames */
+:root .panel, :root .instrument { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); backdrop-filter: none; }
+:root .stage-panel { border-width: 1px; }
+:root .sidebar { background: #ede4d3; backdrop-filter: none; }
+@media (max-width: 900px) { :root .sidebar { background: #ede4d3; } :root .scrim { background: rgba(51, 36, 26, 0.45); } }
+
+/* Buttons and navigation */
+:root .button, :root .icon-button { background: var(--surface); border-color: var(--line); border-radius: 4px; color: var(--text); }
+:root .button:hover:not(:disabled), :root .icon-button:hover { background: var(--surface-strong); border-color: #b9a688; box-shadow: none; }
+:root .button-primary, :root .button-primary:hover:not(:disabled) { background: #4a3122; border-color: #4a3122; color: #fbf7ef; box-shadow: var(--shadow); }
+:root .button-primary:hover:not(:disabled) { background: #33241a; }
+:root .button-record, :root .button-record:hover:not(:disabled) { background: var(--surface); border-color: var(--red); color: var(--red); }
+:root .nav-item:hover { background: var(--surface-strong); }
+:root .nav-item.is-active { background: var(--soft); box-shadow: inset 2px 0 0 #4a3122; }
+:root .logo-mark, :root .avatar { background: #4a3122; color: #fbf7ef; }
+
+/* Fields and readouts */
+:root select, :root .login-box input:not([type='checkbox']) { background: #fffdf8; border-color: var(--line); border-radius: 4px; color: var(--text); }
+:root .readout div, :root .segmented, :root .guide-facts div { background: var(--surface-strong); border-radius: 4px; }
+:root .readout strong { color: var(--text); }
+:root .segmented button[aria-pressed='true'] { background: #fffdf8; }
+:root .instrument.is-selected { background: var(--soft); border-color: #4a3122; }
+:root .instrument-icon { background: var(--surface-strong); color: #4a3122; }
+:root .slider input::-webkit-slider-runnable-track { background: linear-gradient(#6b4630, #6b4630) 0 0 / var(--fill) 100% no-repeat, var(--soft); }
+:root .slider input::-webkit-slider-thumb { background: #fffdf8; border: 2px solid #4a3122; }
+:root .slider input::-moz-range-track { background: var(--soft); }
+:root .slider input::-moz-range-progress { background: #6b4630; }
+:root .toggle input { background: #cdbd9f; }
+:root .toggle input:checked { background: #6b4630; }
+
+/* Camera stage */
+:root .stage { background: #e9dfcc; border: 1px solid var(--line); border-radius: 4px; }
+:root .stage.is-live .hand, :root .welcome-hand .hand { filter: none; }
+:root .lanes-left li.is-hit, :root .lanes-right li.is-hit { color: #fbf7ef; }
+:root .stage.is-video .lanes li:not(.is-hit), :root .camera-badge, :root .stage-demo, :root .tracking-note, :root .tracking-error { background: rgba(251, 247, 239, 0.92); color: var(--text); }
+:root .stage-note { text-shadow: none; }
+:root .status.is-live i, :root .status.is-recording i, :root .hand-status.is-on i, :root .camera-badge.is-on i { box-shadow: none; }
+:root .hand-data-right h3 { color: var(--blue); }
+:root .hand-data-left .finger-chips li.is-up, :root .hand-data-right .finger-chips li.is-up { color: #fbf7ef; }
+
+/* Piano keys */
+:root .key { background: #fffdf8; color: var(--text); border: 1px solid var(--line); }
+:root .key span { color: var(--text); }
+:root .key i { background: #3a281c; }
+:root .key.is-lit { background: #d9b778; }
+
+/* Welcome and login */
+:root .strings i { background: #b9a07c; border-radius: 0; }
+:root .login-play { background: #e6dac4; }
+:root .strings button::after { background: #6b4630; }
+:root .strings button:hover::after, :root .strings button:focus-visible::after { box-shadow: none; }
+:root .login-play .strings { display: block; height: auto; padding: 0; }

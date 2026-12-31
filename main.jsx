@@ -15,3 +15,4 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 import './console.css'
+import './theme.css'
