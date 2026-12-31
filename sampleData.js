@@ -1,4 +1,4 @@
-import { AudioLines, Drum, Guitar, KeyboardMusic, Waves, Wind } from 'lucide-react'
+import { AudioLines, AudioWaveform, Bell, Drum, Guitar, KeyboardMusic, Music, Music2, Piano, Waves, Wind } from 'lucide-react'
 
 export const INSTRUMENTS = [
   { id: 'piano', name: 'Grand Piano', family: 'Keys', icon: KeyboardMusic, detail: 'Warm, full-range acoustic tone.', gesture: 'Tap a finger downward to strike a key.' },
@@ -6,6 +6,12 @@ export const INSTRUMENTS = [
   { id: 'pad', name: 'Deep Pad', family: 'Synth', icon: Waves, detail: 'Slow swelling chords for backgrounds.', gesture: 'Hold an open palm to sustain.' },
   { id: 'guitar', name: 'Nylon Guitar', family: 'Strings', icon: Guitar, detail: 'Mellow plucked strings.', gesture: 'Sweep sideways to strum.' },
   { id: 'flute', name: 'Air Flute', family: 'Wind', icon: Wind, detail: 'Breathy solo voice.', gesture: 'Open your fingers to add breath.' },
+  { id: 'epiano', name: 'Electric Piano', family: 'Keys', icon: KeyboardMusic, detail: 'Soft, rounded keys.', gesture: 'Raise your hand to climb in pitch.' },
+  { id: 'organ', name: 'Chapel Organ', family: 'Keys', icon: Piano, detail: 'Full, steady held notes.', gesture: 'Hold your hand still to sustain.' },
+  { id: 'harmonium', name: 'Harmonium', family: 'Keys', icon: AudioWaveform, detail: 'Reedy, warm drone for ragas.', gesture: 'Move slowly between notes.' },
+  { id: 'violin', name: 'Violin', family: 'Strings', icon: Music, detail: 'Smooth bowed lead.', gesture: 'Glide your hand for long phrases.' },
+  { id: 'sitar', name: 'Sitar', family: 'Strings', icon: Music2, detail: 'Bright, buzzing plucked string.', gesture: 'Move up and down to pluck new notes.' },
+  { id: 'musicbox', name: 'Music Box', family: 'Bells', icon: Bell, detail: 'Small, sparkling chimes.', gesture: 'Change height to ring each note.' },
   { id: 'drums', name: 'Studio Kit', family: 'Percussion', icon: Drum, detail: 'Tight kick, snare and hats.', gesture: 'Flick your wrist to hit a pad.' },
 ]
 
@@ -31,6 +37,10 @@ export const TUNES = [
   { id: 'happy', name: 'Happy pop', scale: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], chords: [C, G, Am, F] },
   { id: 'sad', name: 'Sad', scale: ['A', 'B', 'C', 'E', 'F'], chords: [Am, Dm, Em, Am] },
   { id: 'eastern', name: 'Eastern', scale: ['E', 'F', 'A', 'B', 'C'], chords: [Em, F, Dm, Em] },
+  { id: 'yaman', name: 'Raga Yaman', scale: ['C', 'D', 'E', 'F#', 'G', 'A', 'B'], chords: [C, chord('D', 'D F# A'), Em, G] },
+  { id: 'bhairav', name: 'Raga Bhairav', scale: ['C', 'C#', 'E', 'F', 'G', 'G#', 'B'], chords: [C, chord('C#', 'C# F G#'), chord('Fm', 'F G# C'), C] },
+  { id: 'kafi', name: 'Raga Kafi', scale: ['C', 'D', 'D#', 'F', 'G', 'A', 'A#'], chords: [chord('Cm', 'C D# G'), F, chord('A#', 'A# D F'), chord('Gm', 'G A# D')] },
+  { id: 'blues', name: 'Blues', scale: ['C', 'D#', 'F', 'F#', 'G', 'A#'], chords: [C, F, G, C] },
 ]
 
 export const SAMPLE_TAKES = [

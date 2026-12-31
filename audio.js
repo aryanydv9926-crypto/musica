@@ -8,6 +8,12 @@ const TONES = {
   pad: { harmonics: [1, 0.3, 0.1], cutoff: 1200, detune: 9 },
   guitar: { harmonics: [1, 0.6, 0.4, 0.15, 0.1], cutoff: 1800, detune: 2, decay: 0.35 },
   flute: { harmonics: [1, 0.12, 0.05], cutoff: 4000, detune: 5 },
+  epiano: { harmonics: [1, 0.2, 0.35, 0.05, 0.1], cutoff: 2600, detune: 6, decay: 0.8 },
+  organ: { harmonics: [1, 0.8, 0.6, 0.5, 0, 0.3, 0, 0.25], cutoff: 3800, detune: 4 },
+  violin: { harmonics: [1, 0.7, 0.55, 0.4, 0.3, 0.2, 0.12], cutoff: 2800, detune: 8 },
+  sitar: { harmonics: [1, 0.8, 0.7, 0.65, 0.5, 0.45, 0.35, 0.3, 0.2], cutoff: 4200, detune: 9, decay: 0.55 },
+  harmonium: { harmonics: [1, 0.65, 0.75, 0.3, 0.35, 0.15, 0.2], cutoff: 2400, detune: 10 },
+  musicbox: { harmonics: [1, 0, 0.1, 0.35, 0, 0.15], cutoff: 6000, detune: 2, decay: 0.45 },
   drums: {},
 }
 const SEMITONES = { C: -9, 'C#': -8, D: -7, 'D#': -6, E: -5, F: -4, 'F#': -3, G: -2, 'G#': -1, A: 0, 'A#': 1, B: 2 }
