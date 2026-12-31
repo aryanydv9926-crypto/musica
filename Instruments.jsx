@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 import Segmented from './Segmented.jsx'
+import InstrumentArt from './InstrumentArt.jsx'
 import { useStudio } from './StudioContext.jsx'
 import { INSTRUMENTS } from './sampleData.js'
 
@@ -19,12 +20,12 @@ export default function Instruments({ onNavigate }) {
       </div>
 
       <ul className="instrument-list">
-        {shown.map(({ id, name, family: group, icon: Icon, detail, gesture }) => {
+        {shown.map(({ id, name, family: group, detail, gesture }) => {
           const selected = instrument.id === id
           return (
             <li key={id}>
               <button className={`instrument ${selected ? 'is-selected' : ''}`} aria-pressed={selected} onClick={() => setInstrumentId(id)}>
-                <span className="instrument-icon"><Icon size={26} /></span>
+                <InstrumentArt id={id} />
                 <span className="instrument-text">
                   <strong>{name}</strong>
                   <span>{detail}</span>

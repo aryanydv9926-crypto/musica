@@ -1,0 +1,12 @@
+.art { display: grid; place-items: center; flex: none; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 2px; color: #d8c29a; background: var(--tint, #1d1a17); }
+.art svg { width: 76%; height: 76%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.art .fill { fill: currentColor; }
+/* A quiet sleeve colour for each family */
+.art-piano, .art-epiano, .art-organ, .art-harmonium { --tint: #231d18; }
+.art-synth, .art-pad { --tint: #181d22; }
+.art-guitar, .art-violin, .art-sitar { --tint: #261a16; }
+.art-flute { --tint: #182019; }
+.art-musicbox { --tint: #201a23; }
+.art-drums { --tint: #221b1b; }
+.is-selected .art { border-color: #c5a274; }
+@media (max-width: 600px) { .art { width: 84px; } .art svg { width: 86%; height: 86%; } }
