@@ -11,6 +11,7 @@ import Settings from './Settings.jsx'
 import Videos from './Videos.jsx'
 import SongGuide from './SongGuide.jsx'
 import Login from './Login.jsx'
+import Player from './Player.jsx'
 
 const PAGES = {
   dashboard: Dashboard,
@@ -59,6 +60,7 @@ export default function App() {
           <Page onNavigate={navigate} />
         </main>
       </div>
+      <Player onNavigate={navigate} />
     </div>
   )
 }

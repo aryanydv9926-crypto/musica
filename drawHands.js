@@ -6,7 +6,7 @@ const BONES = [
   [17, 18, 19, 20],
 ]
 const PALM = [0, 5, 9, 13, 17]
-const COLORS = { left: '#8a4b32', right: '#5c6044' }
+const COLORS = { left: '#b08d62', right: '#8f9284' }
 
 // Matches the canvas to the area covered by a video with object-fit: contain
 export function drawHands(canvas, video, hands, showPoints) {
