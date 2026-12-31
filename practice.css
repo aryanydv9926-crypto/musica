@@ -1,0 +1,15 @@
+.practice { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.practice-label { color: var(--muted); }
+.practice-target { font: 600 88px/1.15 var(--display); }
+.practice-target.is-matched { color: var(--cyan); }
+.practice .button { margin-top: 12px; }
+.practice-ladder { display: grid; gap: 4px; margin-bottom: 10px; }
+.practice-ladder li { display: flex; justify-content: space-between; padding: 7px 12px; border: 1px solid var(--line); border-radius: 4px; }
+.practice-ladder li span { color: var(--muted); font-size: 12px; }
+.practice-ladder li.is-here { background: var(--surface-strong); }
+.practice-ladder li.is-target { border-color: var(--cyan); }
+@media (max-width: 900px) { .practice { grid-template-columns: minmax(0, 1fr); } .practice-target { font-size: 64px; } }
+/* The camera column is narrow here, so its buttons get their own row */
+.practice .stage-bar { grid-template-columns: 1fr 1fr; }
+.practice .stage-actions { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
+.practice .stage-actions .button { margin-top: 0; }
