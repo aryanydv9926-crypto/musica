@@ -22,7 +22,10 @@ export function StudioProvider({ children }) {
   const [volume, setVolume] = useState(() => loadPref('volume', 72))
   const [instrumentId, setInstrumentId] = useState(() => loadPref('instrument', 'synth'))
   const [tuneId, setTuneId] = useState(() => loadPref('tune', 'dreamy'))
-  const tune = TUNES.find((t) => t.id === tuneId) ?? TUNES[0]
+  // The tune made by Song Guide is listed after the built-in ones
+  const [songTune, setSongTune] = useState(() => loadPref('songTune', null))
+  const tunes = songTune ? [...TUNES, songTune] : TUNES
+  const tune = tunes.find((t) => t.id === tuneId) ?? TUNES[0]
   const [takes, setTakes] = useState([])
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -75,8 +78,9 @@ export function StudioProvider({ children }) {
     savePref('volume', volume)
     savePref('instrument', instrumentId)
     savePref('tune', tuneId)
+    savePref('songTune', songTune)
     savePref('settings', settings)
-  }, [octave, volume, instrumentId, tuneId, settings])
+  }, [octave, volume, instrumentId, tuneId, songTune, settings])
 
   const live = running && playing
   const melodyNote = live && right && right.count > 0 ? pick(tune.scale, right.y) : null
@@ -142,6 +146,8 @@ export function StudioProvider({ children }) {
     setInstrumentId,
     tune,
     setTuneId,
+    tunes,
+    setSongTune,
     takes,
     deleteTake: (id) => {
       setTakes((list) => list.filter((t) => t.id !== id))

@@ -1,0 +1,13 @@
+.guide-upload { align-self: flex-start; margin-bottom: 10px; }
+.guide-upload:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.guide-upload.is-busy { cursor: wait; opacity: 0.6; }
+.guide-error { color: var(--red); margin-top: 10px; }
+.guide-player { display: block; width: 100%; margin-top: 14px; }
+.guide-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.guide-facts div { padding: 10px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); border-bottom: 2px solid var(--blue); }
+.guide-facts dt { color: var(--muted); font-size: 12px; }
+.guide-facts dd { font: 600 18px/1.5 var(--display); }
+.guide-steps { list-style: decimal; padding-left: 20px; margin-bottom: 18px; }
+.guide-steps li { margin-bottom: 12px; }
+.guide-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.guide-chips b { min-width: 46px; padding: 6px 12px; text-align: center; border: 1px solid var(--line); border-radius: 8px; color: var(--cyan); }

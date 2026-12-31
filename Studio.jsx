@@ -31,7 +31,9 @@ export default function Studio() {
         <div className="keyboard" role="img" aria-label={`Keyboard, active notes: ${activeNotes.join(', ') || 'none'}`}>
           {keys.map((key) => (
             <div key={key.id} className={`key ${lit.has(key.name) && key.id.endsWith(String(octave)) ? 'is-lit' : ''}`}>
-              {HAS_SHARP.includes(key.name) && <i />}
+              {HAS_SHARP.includes(key.name) && (
+                <i style={lit.has(`${key.name}#`) && key.id.endsWith(String(octave)) ? { background: 'var(--cyan)' } : undefined} />
+              )}
               <span>{key.id}</span>
             </div>
           ))}

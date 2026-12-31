@@ -10,7 +10,7 @@ const TONES = {
   flute: { harmonics: [1, 0.12, 0.05], cutoff: 4000, detune: 5 },
   drums: {},
 }
-const SEMITONES = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }
+const SEMITONES = { C: -9, 'C#': -8, D: -7, 'D#': -6, E: -5, F: -4, 'F#': -3, G: -2, 'G#': -1, A: 0, 'A#': 1, B: 2 }
 const frequency = (note, octave) => 440 * 2 ** (SEMITONES[note] / 12 + octave - 4)
 
 function voice() {

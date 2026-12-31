@@ -9,6 +9,7 @@ import Instruments from './Instruments.jsx'
 import Recording from './Recording.jsx'
 import Settings from './Settings.jsx'
 import Videos from './Videos.jsx'
+import SongGuide from './SongGuide.jsx'
 import Login from './Login.jsx'
 
 const PAGES = {
@@ -18,6 +19,7 @@ const PAGES = {
   instruments: Instruments,
   recording: Recording,
   videos: Videos,
+  guide: SongGuide,
   settings: Settings,
 }
 

@@ -3,7 +3,7 @@ import Panel from './Panel.jsx'
 import Slider from './Slider.jsx'
 import Segmented from './Segmented.jsx'
 import { useStudio } from './StudioContext.jsx'
-import { INSTRUMENTS, TUNES } from './sampleData.js'
+import { INSTRUMENTS } from './sampleData.js'
 
 export default function ControlPanel() {
   const s = useStudio()
@@ -40,7 +40,7 @@ export default function ControlPanel() {
       <label className="field">
         <span>Tune</span>
         <select value={s.tune.id} onChange={(e) => s.setTuneId(e.target.value)}>
-          {TUNES.map((t) => (
+          {s.tunes.map((t) => (
             <option key={t.id} value={t.id}>{t.name}</option>
           ))}
         </select>
