@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Circle, Pause, Play, Square, Trash2 } from 'lucide-react'
-import Account from './Account.jsx'
 import Panel from './Panel.jsx'
 import Visualizer from './Visualizer.jsx'
 import { useStudio } from './StudioContext.jsx'
@@ -9,32 +8,48 @@ import { formatTime } from './sampleData.js'
 export default function Recording() {
   const { recording, recordSeconds, toggleRecording, takes, deleteTake, instrument } = useStudio()
   const [current, setCurrent] = useState(null)
-  const [url, setUrl] = useState(null)
+  const [position, setPosition] = useState(0)
 
   const active = takes.find((t) => t.id === current)
 
   useEffect(() => {
     if (!active) return
-    const next = URL.createObjectURL(active.blob)
-    setUrl(next)
+    const url = URL.createObjectURL(active.blob)
+    const audio = new Audio(url)
+    audio.play().catch(() => {})
     return () => {
-      URL.revokeObjectURL(next)
-      setUrl(null)
+      audio.pause()
+      URL.revokeObjectURL(url)
     }
   }, [active])
 
-  const togglePlayback = (id) => setCurrent(current === id ? null : id)
+  useEffect(() => {
+    if (!active) return
+    const id = setTimeout(() => {
+      if (position >= active.seconds) {
+        setCurrent(null)
+        setPosition(0)
+      } else {
+        setPosition(position + 1)
+      }
+    }, 1000)
+    return () => clearTimeout(id)
+  }, [active, position])
+
+  const togglePlayback = (id) => {
+    setPosition(0)
+    setCurrent(current === id ? null : id)
+  }
 
   return (
     <div className="stack">
-      <Account />
       <Panel className="recorder">
         <button className={`record-button ${recording ? 'is-recording' : ''}`} onClick={toggleRecording} aria-label={recording ? 'Stop recording' : 'Start recording'}>
           {recording ? <Square size={28} /> : <Circle size={28} />}
         </button>
         <div>
           <strong className="record-time">{formatTime(recordSeconds)}</strong>
-          <p>{recording ? `Recording with ${instrument.name}` : 'Press record to save a take.'}</p>
+          <p>{recording ? `Recording with ${instrument.name}` : 'Press record to save a take in this browser.'}</p>
         </div>
       </Panel>
 
@@ -55,11 +70,7 @@ export default function Recording() {
                   <div className="take-info">
                     <strong>{take.name}</strong>
                     <small>{take.instrument}, {take.date}</small>
-                    {on && url && (take.blob.type.startsWith('video') ? (
-                      <video src={url} controls autoPlay playsInline style={{ width: '100%', maxWidth: 360 }} />
-                    ) : (
-                      <audio src={url} controls autoPlay />
-                    ))}
+                    <progress value={on ? position : 0} max={take.seconds || 1} aria-label="Playback position" />
                   </div>
                   <span className="take-time">{formatTime(take.seconds)}</span>
                   <button className="icon-button" onClick={() => deleteTake(take.id)} aria-label={`Delete ${take.name}`}>

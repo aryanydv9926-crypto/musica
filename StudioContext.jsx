@@ -2,11 +2,12 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import useCamera from './useCamera.js'
 import { releaseHandLandmarker } from './handLandmarker.js'
 import { resetTracking, useTracking } from './trackingStore.js'
-import { INSTRUMENTS, TUNES } from './sampleData.js'
+import { INSTRUMENTS, PROGRESSION } from './sampleData.js'
 
 import { unlockAudio, playSound, startCapture, stopCapture } from './audio.js'
 import { loadTakes, saveTake, removeTake, loadPref, savePref } from './storage.js'
 
+const SCALE = ['C', 'D', 'E', 'G', 'A']
 // Higher hand (smaller y) picks a later item
 const pick = (list, y) => list[Math.min(list.length - 1, Math.max(0, Math.floor(((100 - y) / 100) * list.length)))]
 
@@ -21,11 +22,6 @@ export function StudioProvider({ children }) {
   const [octave, setOctave] = useState(() => loadPref('octave', 4))
   const [volume, setVolume] = useState(() => loadPref('volume', 72))
   const [instrumentId, setInstrumentId] = useState(() => loadPref('instrument', 'synth'))
-  const [tuneId, setTuneId] = useState(() => loadPref('tune', 'dreamy'))
-  // The tune made by Song Guide is listed after the built-in ones
-  const [songTune, setSongTune] = useState(() => loadPref('songTune', null))
-  const tunes = songTune ? [...TUNES, songTune] : TUNES
-  const tune = tunes.find((t) => t.id === tuneId) ?? TUNES[0]
   const [takes, setTakes] = useState([])
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
@@ -77,24 +73,14 @@ export function StudioProvider({ children }) {
     savePref('octave', octave)
     savePref('volume', volume)
     savePref('instrument', instrumentId)
-    savePref('tune', tuneId)
-    savePref('songTune', songTune)
     savePref('settings', settings)
-  }, [octave, volume, instrumentId, tuneId, songTune, settings])
+  }, [octave, volume, instrumentId, settings])
 
   const live = running && playing
-  // Finger guide: the number of raised fingers picks the note or chord
-  const fingers = settings.fingerMode
-  const high = Boolean(right) && right.y < 45
-  const shift = high ? Math.max(0, tune.scale.length - 5) : 0
-  const melodyNote = live && right && right.count > 0
-    ? (fingers ? tune.scale.slice(shift, shift + 5)[right.count - 1] ?? null : pick(tune.scale, right.y))
-    : null
-  const chordStep = live && left && left.count > 0
-    ? (fingers ? tune.chords[left.count - 1] ?? null : pick(tune.chords, left.y))
-    : null
+  const melodyNote = live && right && right.count > 0 ? pick(SCALE, right.y) : null
+  const chordStep = live && left && left.count > 0 ? pick(PROGRESSION, left.y) : null
   // Pinch distance in cm scales the volume slider
-  const pinch = right && !fingers ? Math.min(1, Math.max(0.15, right.pinch / 10)) : 1
+  const pinch = right ? Math.min(1, Math.max(0.15, right.pinch / 10)) : 1
 
   useEffect(() => {
     playSound({ note: melodyNote, chord: chordStep?.notes, octave, instrument: instrumentId, volume: (volume / 100) * pinch })
@@ -115,7 +101,7 @@ export function StudioProvider({ children }) {
   const toggleRecording = async () => {
     if (!recording) {
       setRecordSeconds(0)
-      startCapture(camera.stream)
+      startCapture()
       setRecording(true)
       return
     }
@@ -129,14 +115,13 @@ export function StudioProvider({ children }) {
       blob: await stopCapture(),
     }
     setTakes((list) => [take, ...list])
-    saveTake(take).catch(() => alert('Could not save this take. Check your connection and storage setup.'))
+    saveTake(take).catch(() => alert('Could not save this take. Browser storage may be full or blocked.'))
   }
 
   const value = {
     camera,
     running,
     playing,
-    high,
     seconds,
     start,
     stop,
@@ -153,10 +138,6 @@ export function StudioProvider({ children }) {
     setVolume,
     instrument: INSTRUMENTS.find((i) => i.id === instrumentId),
     setInstrumentId,
-    tune,
-    setTuneId,
-    tunes,
-    setSongTune,
     takes,
     deleteTake: (id) => {
       setTakes((list) => list.filter((t) => t.id !== id))
