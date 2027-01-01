@@ -13,6 +13,7 @@ import SongGuide from './SongGuide.jsx'
 import Login from './Login.jsx'
 import Player from './Player.jsx'
 import Practice from './Practice.jsx'
+import Duet from './Duet.jsx'
 
 const PAGES = {
   dashboard: Dashboard,
@@ -23,6 +24,7 @@ const PAGES = {
   videos: Videos,
   guide: SongGuide,
   practice: Practice,
+  duet: Duet,
   settings: Settings,
 }
 
@@ -48,18 +50,20 @@ export default function App() {
 
   if (route === 'login') return <Login onNavigate={navigate} />
 
-  if (!PAGES[route]) return <Welcome onEnter={navigate} />
+  // A shared link looks like #/duet/userId/fileId
+  const [page, ...rest] = route.split('/')
+  if (!PAGES[page]) return <Welcome onEnter={navigate} />
 
-  const Page = PAGES[route]
-  const title = NAV_ITEMS.find((item) => item.id === route).label
+  const Page = PAGES[page]
+  const title = NAV_ITEMS.find((item) => item.id === page).label
 
   return (
     <div className="shell">
-      <Sidebar route={route} open={menuOpen} onNavigate={navigate} onClose={() => setMenuOpen(false)} />
+      <Sidebar route={page} open={menuOpen} onNavigate={navigate} onClose={() => setMenuOpen(false)} />
       <div className="shell-main">
         <TopBar title={title} onMenu={() => setMenuOpen(true)} onNavigate={navigate} />
         <main className="content">
-          <Page onNavigate={navigate} />
+          <Page key={route} path={rest.join('/')} onNavigate={navigate} />
         </main>
       </div>
       <Player onNavigate={navigate} />

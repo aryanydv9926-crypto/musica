@@ -1,5 +1,5 @@
 // Web Audio synth: one melody voice and a three-note chord voice, with a soft echo
-let ctx, master, bus, out, melody, pads, noise, lastNote, lastType
+let ctx, master, bus, out, take, song, songSource, mic, melody, pads, noise, lastNote, lastType
 
 // harmonics: loudness of each overtone. decay: set for plucked sounds only.
 const TONES = {
@@ -78,8 +78,12 @@ export function unlockAudio() {
     master = ctx.createGain()
     bus = ctx.createGain()
     out = ctx.createMediaStreamDestination()
+    // Everything you hear is delayed a little in the recording only, to line up with your voice
+    take = ctx.createDelay(1)
+    take.delayTime.value = voiceDelay
+    take.connect(out)
     master.connect(ctx.destination)
-    master.connect(out)
+    master.connect(take)
 
     const delay = ctx.createDelay()
     const feedback = ctx.createGain()
@@ -135,11 +139,40 @@ export function playSound({ note, chord, octave, instrument, volume }) {
   })
 }
 
-let recorder
-export function startCapture(camera) {
+// The backing song to sing along with. It starts together with the recording.
+export async function setBackingSong(file) {
   unlockAudio()
+  song = null
+  if (file) song = await ctx.decodeAudioData(await file.arrayBuffer())
+}
+
+// Seconds that the song and synth are held back in the recording
+let voiceDelay = 0.15
+export function setVoiceDelay(seconds) {
+  voiceDelay = seconds
+  if (take) take.delayTime.value = seconds
+}
+
+let recorder
+// Returns false if the microphone could not be used, so only the music is recorded
+export async function startCapture(camera) {
+  unlockAudio()
+  let voiceOn = true
+  try {
+    // These filters are made for calls and distort singing, so keep them off
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    })
+    const source = ctx.createMediaStreamSource(stream)
+    // The voice goes into the recording only, never to the speakers
+    source.connect(out)
+    mic = { stream, source }
+  } catch {
+    voiceOn = false
+  }
+
   const chunks = []
-  // Add the camera picture, if it is on, to the synth sound
+  // Add the camera picture, if it is on, to the sound
   const video = camera?.getVideoTracks() ?? []
   const stream = new MediaStream([...out.stream.getAudioTracks(), ...video])
   // About 1 Mbps keeps a few minutes of video under Supabase's 50 MB free limit
@@ -149,9 +182,26 @@ export function startCapture(camera) {
     recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType }))
   })
   recorder.start()
+
+  if (song) {
+    songSource = ctx.createBufferSource()
+    songSource.buffer = song
+    const level = ctx.createGain()
+    level.gain.value = 0.6
+    songSource.connect(level)
+    level.connect(ctx.destination)
+    level.connect(take)
+    songSource.start()
+  }
+  return voiceOn
 }
 
 export function stopCapture() {
+  songSource?.stop()
+  songSource = null
+  mic?.source.disconnect()
+  mic?.stream.getTracks().forEach((t) => t.stop())
+  mic = null
   recorder.stop()
   return recorder.done
 }
