@@ -1,0 +1,253 @@
+/* Login — vinyl split layout (matches design, uses theme tokens) */
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+}
+
+/* ── Left panel: vinyl ── */
+.login-play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 3.5rem clamp(1.5rem, 4vw, 3rem);
+  background: #2a2118;
+  overflow: hidden;
+}
+
+.login-play h1 {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 4.2vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #e8d9c0;
+  z-index: 2;
+  margin: 0;
+}
+
+.vinyl-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vinyl {
+  width: min(72vw, 480px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #c9a978 0 16%, #1a1612 16.5% 20%, transparent 20.5%),
+    repeating-radial-gradient(
+      circle at center,
+      #1a1612 0 2px,
+      #0d0b09 2px 4px
+    );
+  box-shadow:
+    0 0 0 1px #2a241c,
+    0 28px 70px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+
+.vinyl::before {
+  content: '';
+  position: absolute;
+  inset: 42%;
+  border-radius: 50%;
+  background: #c9a978;
+  box-shadow: inset 0 0 0 3px #1a1612;
+}
+
+.tonearm {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  top: 16%;
+  right: 10%;
+  transform-origin: 20% 20%;
+}
+
+.tonearm-base {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid #c9a978;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+}
+
+.tonearm-arm {
+  position: absolute;
+  width: 3px;
+  height: 120px;
+  background: #c9a978;
+  top: 13px;
+  left: 11px;
+  transform: rotate(28deg);
+  transform-origin: top center;
+  border-radius: 2px;
+}
+
+.tonearm-head {
+  position: absolute;
+  width: 16px;
+  height: 26px;
+  background: #c9a978;
+  border-radius: 3px;
+  bottom: -6px;
+  left: -6px;
+  transform: rotate(-12deg);
+}
+
+/* ── Right panel: form ── */
+.login-side {
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 1.5rem;
+  background: var(--bg);
+}
+
+.login-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(360px, 100%);
+}
+
+.login-box h2 {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: #f0e6d4;
+}
+
+.login-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.login-tab {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.login-tab.is-active {
+  background: #c9a978;
+  color: #1a1510;
+  border-color: #c9a978;
+}
+
+.login-tab:not(.is-active):hover {
+  border-color: #b08d62;
+  color: var(--text);
+}
+
+.login-google {
+  width: 100%;
+}
+
+.login-or {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 2px 0;
+}
+
+.login-box label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.login-box input:not([type='checkbox']) {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #1d1a17;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.login-box input:not([type='checkbox']):focus {
+  border-color: #b08d62;
+}
+
+.login-box input::placeholder {
+  color: #5c5348;
+}
+
+.login-check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.login-message {
+  min-height: 1.2em;
+  color: var(--red);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.login-link {
+  background: none;
+  border: none;
+  color: #b08d62;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+
+.login-link:hover {
+  color: #d4b88a;
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login-play {
+    min-height: 240px;
+    padding: 2rem 1.5rem;
+  }
+
+  .vinyl {
+    width: 220px;
+    opacity: 0.75;
+  }
+
+  .tonearm {
+    display: none;
+  }
+
+  .login-side {
+    padding: 2rem 1.25rem 3rem;
+  }
+}
