@@ -1,4 +1,4 @@
-import { Disc3, GraduationCap, Hand, LayoutDashboard, Piano, Settings, SlidersHorizontal, Video, X } from 'lucide-react'
+import { Disc3, GraduationCap, Hand, LayoutDashboard, Piano, Settings, Target, SlidersHorizontal, Video, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 
 export const NAV_ITEMS = [
@@ -6,6 +6,7 @@ export const NAV_ITEMS = [
   { id: 'studio', label: 'Music Studio', icon: SlidersHorizontal },
   { id: 'tracking', label: 'Hand Tracking', icon: Hand },
   { id: 'guide', label: 'Song Guide', icon: GraduationCap },
+  { id: 'practice', label: 'Practice', icon: Target },
   { id: 'instruments', label: 'Instruments', icon: Piano },
   { id: 'recording', label: 'Recording Studio', icon: Disc3 },
   { id: 'videos', label: 'My Videos', icon: Video },

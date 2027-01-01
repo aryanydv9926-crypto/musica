@@ -12,6 +12,7 @@ import Videos from './Videos.jsx'
 import SongGuide from './SongGuide.jsx'
 import Login from './Login.jsx'
 import Player from './Player.jsx'
+import Practice from './Practice.jsx'
 
 const PAGES = {
   dashboard: Dashboard,
@@ -21,6 +22,7 @@ const PAGES = {
   recording: Recording,
   videos: Videos,
   guide: SongGuide,
+  practice: Practice,
   settings: Settings,
 }
 
