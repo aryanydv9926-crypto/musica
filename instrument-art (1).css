@@ -1,0 +1,41 @@
+/* Line drawing, drawn in the ink colour of its card */
+.art { display: grid; place-items: center; width: 100%; height: 100%; }
+.art svg { width: 70%; height: 70%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art .fill { fill: currentColor; }
+
+.sleeves { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.sleeve { display: flex; flex-direction: column; width: 100%; height: 100%; text-align: left; overflow: hidden; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); transition: transform 0.2s, border-color 0.2s; }
+.sleeve:hover { transform: translateY(-4px); border-color: var(--accent); }
+.sleeve[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.sleeve-face { position: relative; display: block; width: 100%; aspect-ratio: 1; color: var(--ink); background: var(--face); }
+.sleeve-face .art svg { transition: transform 0.25s; }
+.sleeve:hover .art svg { transform: scale(1.1) rotate(-4deg); }
+.sleeve-family, .sleeve-check { position: absolute; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #100e0c; color: #eee6d6; }
+.sleeve-family { top: 10px; left: 10px; }
+.sleeve-check { right: 10px; bottom: 10px; display: flex; align-items: center; gap: 4px; }
+.sleeve-text { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 14px; border-top: 4px solid var(--accent); }
+.sleeve-text strong { font: 600 24px/1.15 var(--display); }
+.sleeve-text small { color: var(--muted); font-size: 12px; }
+
+/* One face per instrument */
+.sleeve-piano { --ink: #17130f; --accent: #e9e1d1; --face: linear-gradient(transparent 82%, #17130f 82% 83%, transparent 83%), repeating-linear-gradient(90deg, transparent 0 23px, #17130f 23px 25px) bottom / 100% 17% no-repeat, #e9e1d1; }
+.sleeve-synth { --ink: #7ff3ee; --accent: #ff5fa8; --face: repeating-linear-gradient(0deg, transparent 0 21px, #ff5fa855 21px 22px), repeating-linear-gradient(90deg, transparent 0 21px, #ff5fa855 21px 22px), linear-gradient(#150c33, #3b1250); }
+.sleeve-pad { --ink: #f2efff; --accent: #8f8cf0; --face: radial-gradient(circle at 20% 25%, #8f8cf0, transparent 55%), radial-gradient(circle at 80% 70%, #3fa7b5, transparent 55%), radial-gradient(circle at 70% 15%, #b978c9, transparent 45%), #1b1c3d; }
+.sleeve-guitar { --ink: #ffe9c7; --accent: #d98244; --face: radial-gradient(circle, transparent 0 34%, #ffe9c766 34.5% 35.5%, transparent 36% 39%, #ffe9c744 39.5% 40.5%, transparent 41%), repeating-linear-gradient(90deg, #9a4f26 0 9px, #8d4520 9px 14px); }
+.sleeve-flute { --ink: #10261a; --accent: #a9cf9a; --face: repeating-radial-gradient(circle at 0 100%, transparent 0 22px, #ffffff55 23px 25px), #a9cf9a; }
+.sleeve-epiano { --ink: #24150a; --accent: #e8ad3c; --face: linear-gradient(transparent 62%, #d4622b 62% 70%, transparent 70% 74%, #a63d28 74% 82%, transparent 82% 86%, #6b2a22 86% 94%, transparent 94%), #e8ad3c; }
+.sleeve-organ { --ink: #ffe6b0; --accent: #d6a94f; --face: radial-gradient(ellipse at 50% 0, #ffd37a66, transparent 65%), repeating-linear-gradient(90deg, #3a0f1c 0 14px, #571a2a 19px, #3a0f1c 24px); }
+.sleeve-harmonium { --ink: #fff0cf; --accent: #e07a2f; --face: repeating-linear-gradient(135deg, transparent 0 16px, #00000040 16px 32px), repeating-linear-gradient(45deg, #b5551f 0 16px, #7c2a17 16px 32px); }
+.sleeve-violin { --ink: #ffdfb8; --accent: #b8542f; --face: radial-gradient(ellipse at 35% 30%, #c4602f, #6e2312 55%, #2a0d07); }
+.sleeve-sitar { --ink: #3a1206; --accent: #f2a62b; --face: radial-gradient(circle, #ffd56a 0 30%, transparent 30.5%), repeating-conic-gradient(#f2a62b 0 7.5deg, #d9631e 7.5deg 15deg); }
+.sleeve-musicbox { --ink: #3d1f47; --accent: #e7a9d0; --face: radial-gradient(#fff 1.5px, transparent 2.5px) 0 0 / 26px 26px, radial-gradient(#fff 1px, transparent 2px) 13px 13px / 26px 26px, linear-gradient(160deg, #f4bcd9, #b9a6ee); }
+.sleeve-drums { --ink: #fff2e6; --accent: #e4483a; --face: repeating-radial-gradient(circle, #b92d27 0 18px, #9b211f 18px 36px); }
+
+@media (max-width: 600px) {
+  .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sleeve-text { padding: 10px; }
+  .sleeve-text strong { font-size: 19px; }
+  .sleeve-text small { display: none; }
+  .sleeve-family { top: 6px; left: 6px; }
+  .sleeve-check { right: 6px; bottom: 6px; }
+}
