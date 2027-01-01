@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { CameraOff, LoaderCircle, Play, RotateCw, Square, TriangleAlert } from 'lucide-react'
 import CameraFeed from './CameraFeed.jsx'
 import CameraSelect from './CameraSelect.jsx'
+import FingerGuide from './FingerGuide.jsx'
 import HandOverlay from './HandOverlay.jsx'
 import HandStatus from './HandStatus.jsx'
 import HandSkeleton from './HandSkeleton.jsx'
@@ -45,7 +46,9 @@ export default function CameraStage() {
 
         {showVideo && <HandOverlay videoRef={videoRef} settings={settings} />}
 
-        {settings.lanes && (
+        {showVideo && <FingerGuide />}
+
+        {settings.lanes && !settings.fingerMode && (
           <>
             <Lanes side="left" items={[...new Set(tune.chords.map((c) => c.chord))].reverse()} active={playing ? chord : null} />
             <Lanes side="right" items={[...tune.scale].reverse()} active={playing ? note.slice(0, -1) : null} />
@@ -57,7 +60,7 @@ export default function CameraStage() {
         </span>
 
         {showVideo ? (
-          playing && <p className="stage-demo">Demo notes: <strong>{note}</strong> over {chord}</p>
+          playing && !settings.fingerMode && <p className="stage-demo">Demo notes: <strong>{note}</strong> over {chord}</p>
         ) : (
           <div className="stage-message" role={status === 'error' ? 'alert' : 'status'}>
             {loading ? (

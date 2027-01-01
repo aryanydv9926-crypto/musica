@@ -25,6 +25,11 @@ export default function Practice() {
 
   useEffect(() => setStep(0), [mode, s.tune.id])
 
+  // Practice teaches hand height, so switch the finger guide off here
+  useEffect(() => {
+    if (s.settings.fingerMode) s.updateSetting('fingerMode', false)
+  }, [s.settings.fingerMode])
+
   useEffect(() => {
     if (!matched) return
     const timer = setTimeout(() => setStep((n) => n + 1), HOLD)

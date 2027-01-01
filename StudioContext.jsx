@@ -83,10 +83,18 @@ export function StudioProvider({ children }) {
   }, [octave, volume, instrumentId, tuneId, songTune, settings])
 
   const live = running && playing
-  const melodyNote = live && right && right.count > 0 ? pick(tune.scale, right.y) : null
-  const chordStep = live && left && left.count > 0 ? pick(tune.chords, left.y) : null
+  // Finger guide: the number of raised fingers picks the note or chord
+  const fingers = settings.fingerMode
+  const high = Boolean(right) && right.y < 45
+  const shift = high ? Math.max(0, tune.scale.length - 5) : 0
+  const melodyNote = live && right && right.count > 0
+    ? (fingers ? tune.scale.slice(shift, shift + 5)[right.count - 1] ?? null : pick(tune.scale, right.y))
+    : null
+  const chordStep = live && left && left.count > 0
+    ? (fingers ? tune.chords[left.count - 1] ?? null : pick(tune.chords, left.y))
+    : null
   // Pinch distance in cm scales the volume slider
-  const pinch = right ? Math.min(1, Math.max(0.15, right.pinch / 10)) : 1
+  const pinch = right && !fingers ? Math.min(1, Math.max(0.15, right.pinch / 10)) : 1
 
   useEffect(() => {
     playSound({ note: melodyNote, chord: chordStep?.notes, octave, instrument: instrumentId, volume: (volume / 100) * pinch })
@@ -128,6 +136,7 @@ export function StudioProvider({ children }) {
     camera,
     running,
     playing,
+    high,
     seconds,
     start,
     stop,
