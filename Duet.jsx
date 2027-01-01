@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Circle, Square } from 'lucide-react'
 import Panel from './Panel.jsx'
 import CameraStage from './CameraStage.jsx'
@@ -7,11 +7,54 @@ import { setBackingSong } from './audio.js'
 import { supabase, currentUser } from './cloud.js'
 
 const bucket = () => supabase.storage.from('duets')
+// Fills one half of the picture, cropping the edges so nobody looks stretched
+const drawHalf = (g, video, x) => {
+  const w = video.videoWidth
+  const h = video.videoHeight
+  if (!w || !h) return
+  const scale = Math.max(480 / w, 360 / h)
+  const sw = 480 / scale
+  const sh = 360 / scale
+  g.drawImage(video, (w - sw) / 2, (h - sh) / 2, sw, sh, x, 0, 480, 360)
+}
+
+// One video with your friend on the left and you on the right
+function sideBySide(friendVideo, cameraStream) {
+  const me = document.createElement('video')
+  me.muted = true
+  me.playsInline = true
+  me.srcObject = cameraStream
+  me.play().catch(() => {})
+
+  const canvas = document.createElement('canvas')
+  canvas.width = 960
+  canvas.height = 360
+  const g = canvas.getContext('2d')
+  const draw = () => {
+    g.fillStyle = '#000'
+    g.fillRect(0, 0, 960, 360)
+    drawHalf(g, friendVideo, 0)
+    drawHalf(g, me, 480)
+  }
+  draw()
+  const timer = setInterval(draw, 1000 / 30)
+  const stream = canvas.captureStream(30)
+
+  return {
+    stream,
+    end: () => {
+      clearInterval(timer)
+      stream.getTracks().forEach((t) => t.stop())
+      me.srcObject = null
+    },
+  }
+}
+
 const linkFor = (path) => `${window.location.origin}${window.location.pathname}#/duet/${path}`
 
 // path is empty on your own Duet page, or "userId/fileId" when opened from a shared link
 export default function Duet({ path }) {
-  const { takes, recording, toggleRecording, running, start, stop } = useStudio()
+  const { takes, recording, toggleRecording, running, start, stop, camera } = useStudio()
   const [user, setUser] = useState(null)
   const [shared, setShared] = useState([])
   const [friend, setFriend] = useState('')
@@ -21,6 +64,42 @@ export default function Duet({ path }) {
   const [since] = useState(() => Date.now())
   // The duet recorded during this visit
   const mine = path ? takes.find((t) => t.id >= since) : null
+
+  const friendVideo = useRef(null)
+  const picture = useRef(null)
+
+  const endPicture = () => {
+    if (!picture.current) return
+    picture.current.end()
+    picture.current = null
+    const video = friendVideo.current
+    if (video) {
+      video.pause()
+      video.muted = false
+    }
+  }
+  useEffect(() => () => endPicture(), [])
+
+  const record = async () => {
+    if (recording) {
+      await toggleRecording()
+      endPicture()
+      return
+    }
+    if (picture.current) return
+    const video = friendVideo.current
+    // Muted because the recorder already plays your friend's sound
+    video.muted = true
+    video.currentTime = 0
+    picture.current = sideBySide(video, camera.stream)
+    try {
+      await toggleRecording(picture.current.stream)
+      await video.play().catch(() => {})
+    } catch {
+      endPicture()
+      setNote('Could not start recording.')
+    }
+  }
 
   const refresh = async (u) => {
     const { data, error } = await bucket().list(u.id, { sortBy: { column: 'created_at', order: 'desc' } })
@@ -104,10 +183,10 @@ export default function Duet({ path }) {
       {path ? (
         <>
           <Panel title="Your friend’s take">
-            {friend && <video src={friend} controls playsInline style={{ width: '100%', maxWidth: 360 }} />}
-            <p className="hint">Wear headphones. Press record and sing along: your friend’s take starts with it. Press stop when you finish.</p>
-            <button className="button" onClick={running ? stop : start}>{running ? 'Turn camera off' : 'Turn camera on'}</button>
-            <button className="button button-primary" onClick={toggleRecording} disabled={!friend && !recording}>
+            {friend && <video ref={friendVideo} src={friend} controls playsInline style={{ width: '100%', maxWidth: 360 }} />}
+            <p className="hint">Wear headphones. Turn the camera on, then press record and sing along: your friend’s take starts with it. Press stop when you finish.</p>
+            <button className="button" onClick={running ? stop : start} disabled={recording}>{running ? 'Turn camera off' : 'Turn camera on'}</button>
+            <button className="button button-primary" onClick={record} disabled={!recording && (!friend || !running)}>
               {recording ? <Square size={16} /> : <Circle size={16} />} {recording ? 'Stop' : 'Record duet'}
             </button>
             {mine && !recording && <p>Duet saved: {mine.name} {shareButton(mine)}</p>}

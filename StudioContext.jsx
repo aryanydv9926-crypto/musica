@@ -114,13 +114,14 @@ export function StudioProvider({ children }) {
 
   // Ignores extra clicks while the microphone permission box is open
   const opening = useRef(false)
-  const toggleRecording = async () => {
+  // video is an optional picture to record in place of the plain camera (used by Duet)
+  const toggleRecording = async (video) => {
     if (opening.current) return
     if (!recording) {
       opening.current = true
       setRecordSeconds(0)
       try {
-        const voiceOn = await startCapture(camera.stream)
+        const voiceOn = await startCapture(video instanceof MediaStream ? video : camera.stream)
         setRecording(true)
         if (!voiceOn) alert('Microphone not available, so your voice is not being recorded. Allow the microphone and record again.')
       } finally {
